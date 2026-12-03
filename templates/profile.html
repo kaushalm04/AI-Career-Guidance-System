@@ -1,0 +1,830 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>My Profile | CareerAI</title>
+
+    <!-- Bootstrap CSS -->
+    <link
+        href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
+        rel="stylesheet"
+    >
+
+    <!-- Bootstrap Icons -->
+    <link
+        href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css"
+        rel="stylesheet"
+    >
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            background: #f3f6fc;
+            font-family: 'Segoe UI', sans-serif;
+            color: #19243b;
+        }
+
+        /* SIDEBAR */
+
+        .sidebar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 255px;
+            height: 100vh;
+            background: linear-gradient(180deg, #111e42, #283b83);
+            padding: 25px 15px;
+            color: white;
+            overflow-y: auto;
+        }
+
+        .brand {
+            font-size: 25px;
+            font-weight: 800;
+            padding: 10px 15px 35px;
+        }
+
+        .brand span {
+            color: #70d8ff;
+        }
+
+        .sidebar a {
+            display: block;
+            color: #d5def6;
+            text-decoration: none;
+            padding: 14px 17px;
+            margin-bottom: 8px;
+            border-radius: 12px;
+            transition: 0.2s;
+        }
+
+        .sidebar a:hover,
+        .sidebar a.active {
+            background: rgba(255, 255, 255, 0.15);
+            color: white;
+        }
+
+        .sidebar i {
+            margin-right: 12px;
+        }
+
+        /* MAIN CONTENT */
+
+        .main {
+            margin-left: 255px;
+            padding: 35px;
+        }
+
+        .page-heading {
+            font-size: 28px;
+            font-weight: 750;
+        }
+
+        /* PROFILE BANNER */
+
+        .profile-banner {
+            background: linear-gradient(110deg, #5545d5, #3184e9);
+            border-radius: 22px;
+            padding: 35px;
+            color: white;
+            margin-bottom: 30px;
+        }
+
+        .avatar {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 76px;
+            height: 76px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.2);
+            font-size: 36px;
+            border: 2px solid rgba(255, 255, 255, 0.5);
+            flex-shrink: 0;
+        }
+
+        /* PROFILE CARD */
+
+        .profile-card {
+            background: white;
+            border-radius: 20px;
+            padding: 35px;
+            box-shadow: 0 8px 30px rgba(30, 50, 90, 0.06);
+        }
+
+        .section-title {
+            font-size: 19px;
+            font-weight: 700;
+            margin-bottom: 24px;
+            padding-bottom: 12px;
+            border-bottom: 1px solid #e9edf5;
+        }
+
+        /* FORM FIELDS */
+
+        .form-label {
+            font-weight: 600;
+            font-size: 14px;
+            margin-bottom: 9px;
+        }
+
+        .form-control,
+        .form-select {
+            border-radius: 11px;
+            padding: 12px 15px;
+            border: 1px solid #dce3f0;
+            background: #f9fbff;
+        }
+
+        .form-control:focus,
+        .form-select:focus {
+            border-color: #6550df;
+            box-shadow: 0 0 0 4px rgba(101, 80, 223, 0.1);
+        }
+
+        .form-control:disabled {
+            background: #edf1f8;
+        }
+
+        /* SEARCHABLE LIST */
+
+        .filter-list {
+            max-height: 190px;
+            overflow-y: auto;
+            background: #f9fbff;
+            border: 1px solid #dce3f0;
+            border-radius: 11px;
+            padding: 15px;
+        }
+
+        .filter-item {
+            padding: 5px 8px;
+            border-radius: 7px;
+        }
+
+        .filter-item:hover {
+            background: #edf1ff;
+        }
+
+        .form-check-input {
+            cursor: pointer;
+        }
+
+        .form-check-label {
+            cursor: pointer;
+        }
+
+        /* BUTTONS */
+
+        .btn-save {
+            background: linear-gradient(90deg, #6545cf, #3579ec);
+            color: white;
+            border: none;
+            border-radius: 12px;
+            padding: 13px 32px;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        .btn-save:hover {
+            color: white;
+            opacity: 0.92;
+        }
+
+        /* RESPONSIVE DESIGN */
+
+        @media (max-width: 768px) {
+            .sidebar {
+                position: static;
+                width: 100%;
+                height: auto;
+            }
+
+            .main {
+                margin-left: 0;
+                padding: 20px;
+            }
+
+            .profile-card {
+                padding: 22px;
+            }
+
+            .profile-banner {
+                padding: 24px;
+            }
+        }
+    
+        .choice-dropdown { position: relative; }
+        .choice-toggle { display:flex; align-items:center; justify-content:space-between; gap:12px; text-align:left; min-height:52px; }
+        .choice-summary { display:flex; flex-wrap:wrap; gap:5px; overflow-wrap:anywhere; }
+        .choice-chip { background:#eeebff; color:#5545d5; padding:4px 9px; border-radius:8px; font-size:13px; }
+        .choice-panel { position:absolute; top:calc(100% + 6px); left:0; right:0; z-index:20; background:white; padding:12px; border:1px solid #dce3f0; border-radius:12px; box-shadow:0 12px 28px #19243b22; }
+        .choice-panel[hidden] { display:none !important; }
+        .choice-toggle[aria-expanded="true"] { border-color:#6550df; }
+        .choice-toggle[aria-expanded="true"] i { transform:rotate(180deg); }
+        .choice-panel .filter-item { padding-left:2rem; }
+        @media(max-width:768px) { .choice-panel { position:static; margin-top:6px; } }
+    </style>
+</head>
+
+<body>
+
+    <!-- ======================================
+         SIDEBAR
+    ======================================= -->
+
+    <aside class="sidebar">
+
+        <div class="brand">
+            <i class="bi bi-mortarboard-fill"></i>
+            Career<span>AI</span>
+        </div>
+
+        <a href="{{ url_for('dashboard') }}">
+            <i class="bi bi-grid"></i>
+            Dashboard
+        </a>
+
+        <a href="{{ url_for('profile') }}" class="active">
+            <i class="bi bi-person"></i>
+            My Profile
+        </a>
+
+        <a href="{{ url_for('career_guidance') }}">
+            <i class="bi bi-lightbulb"></i>
+            Career Guidance
+        </a>
+
+        <a href="{{ url_for('dashboard') }}#features">
+            <i class="bi bi-file-earmark-person"></i>
+            Resume Analyzer
+        </a>
+
+        <a href="{{ url_for('dashboard') }}#features">
+            <i class="bi bi-briefcase"></i>
+            Job Opportunities
+        </a>
+
+        <form
+            method="POST"
+            action="{{ url_for('logout') }}"
+            class="mt-4"
+        >
+<input type="hidden" name="form_csrf" value="{{ form_token() }}">
+            <button
+                type="submit"
+                class="btn btn-outline-light w-100"
+            >
+                <i class="bi bi-box-arrow-right"></i>
+                Logout
+            </button>
+        </form>
+
+    </aside>
+
+
+    <!-- ======================================
+         MAIN CONTENT
+    ======================================= -->
+
+    <main class="main">
+
+        <!-- PAGE HEADING -->
+
+        <div class="mb-4">
+            <h2 class="page-heading">
+                My Student Profile
+            </h2>
+
+            <p class="text-muted">
+                Manage your personal, academic and career information.
+            </p>
+        </div>
+
+
+        <!-- FLASH MESSAGES -->
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+
+            {% for category, message in messages %}
+
+                <div
+                    class="alert alert-{{ category }}"
+                    role="alert"
+                >
+                    {{ message }}
+                </div>
+
+            {% endfor %}
+
+        {% endwith %}
+
+
+        <!-- ======================================
+             PROFILE BANNER
+        ======================================= -->
+
+        <section class="profile-banner">
+
+            <div class="d-flex align-items-center gap-4">
+
+                <div class="avatar">
+                    <i class="bi bi-person-fill"></i>
+                </div>
+
+                <div>
+                    <h3 class="fw-bold mb-1">
+                        {{ student.name }}
+                    </h3>
+
+                    <p class="mb-0">
+                        <i class="bi bi-envelope"></i>
+                        {{ student.email }}
+                    </p>
+                </div>
+
+            </div>
+
+        </section>
+
+
+        <!-- ======================================
+             STUDENT PROFILE FORM
+        ======================================= -->
+
+        <div class="profile-card">
+
+            <form
+                method="POST"
+                action="{{ url_for('profile') }}" id="profileForm"
+            >
+<input type="hidden" name="form_csrf" value="{{ form_token() }}">
+
+                <!-- ======================================
+                     PERSONAL INFORMATION
+                ======================================= -->
+
+                <h4 class="section-title">
+                    <i class="bi bi-person-vcard"></i>
+                    Personal Information
+                </h4>
+
+                <div class="row g-4 mb-4">
+
+                    <!-- FULL NAME -->
+
+                    <div class="col-md-6">
+
+                        <label class="form-label">
+                            Full Name
+                        </label>
+
+                        <input
+                            type="text"
+                            class="form-control"
+                            value="{{ student.name }}"
+                            disabled
+                        >
+
+                    </div>
+
+
+                    <!-- EMAIL ADDRESS -->
+
+                    <div class="col-md-6">
+
+                        <label class="form-label">
+                            Email Address
+                        </label>
+
+                        <input
+                            type="email"
+                            class="form-control"
+                            value="{{ student.email }}"
+                            disabled
+                        >
+
+                    </div>
+
+
+                    <!-- MOBILE NUMBER -->
+
+                    <div class="col-md-6">
+
+                        <label
+                            for="phone"
+                            class="form-label"
+                        >
+                            Mobile Number <span class="text-danger">*</span>
+                        </label>
+
+                        <input
+                            type="tel"
+                            id="phone"
+                            name="phone"
+                            class="form-control"
+                            maxlength="10" required pattern="[6-9][0-9]{9}" inputmode="numeric" title="Enter a valid 10-digit Indian mobile number"
+                            placeholder="Enter mobile number"
+                            value="{{ student.phone or '' }}"
+                        >
+
+                    </div>
+
+                </div>
+
+
+                <!-- ======================================
+                     ACADEMIC INFORMATION
+                ======================================= -->
+
+                <h4 class="section-title">
+                    <i class="bi bi-mortarboard"></i>
+                    Academic Information
+                </h4>
+
+                <div class="row g-4 mb-4">
+
+                    <!-- HIGHEST EDUCATION -->
+
+                    <div class="col-md-6">
+
+                        <label
+                            for="education"
+                            class="form-label"
+                        >
+                            Highest Education <span class="text-danger">*</span>
+                        </label>
+
+                        <select
+                            id="education"
+                            name="education" required
+                            class="form-select"
+                        >
+
+                            <option value="">
+                                Select Education
+                            </option>
+
+                            {% for degree in [
+                                'BSc Computer Science',
+                                'BCA',
+                                'BSc IT',
+                                'BTech',
+                                'MCA',
+                                'MSc Computer Science',
+                                'Other'
+                            ] %}
+
+                                <option
+                                    value="{{ degree }}"
+                                    {% if student.education == degree %}
+                                        selected
+                                    {% endif %}
+                                >
+                                    {{ degree }}
+                                </option>
+
+                            {% endfor %}
+
+                        </select>
+
+                    </div>
+
+
+                    <!-- COLLEGE NAME -->
+
+                    <div class="col-md-6">
+
+                        <label
+                            for="college"
+                            class="form-label"
+                        >
+                            College Name <span class="text-danger">*</span>
+                        </label>
+
+                        <input
+                            type="text"
+                            id="college"
+                            name="college" required
+                            class="form-control"
+                            maxlength="150"
+                            placeholder="Enter college name"
+                            value="{{ student.college or '' }}"
+                        >
+
+                    </div>
+
+
+                    <!-- GRADUATION YEAR -->
+
+                    <div class="col-md-6">
+
+                        <label
+                            for="graduation_year"
+                            class="form-label"
+                        >
+                            Graduation Year <span class="text-danger">*</span>
+                        </label>
+
+                        <select
+                            id="graduation_year"
+                            name="graduation_year"
+                            class="form-select"
+                            required
+                        >
+
+                            <option
+                                value=""
+                                disabled
+                                {% if not student.graduation_year %}
+                                    selected
+                                {% endif %}
+                            >
+                                -- Select Graduation Year --
+                            </option>
+
+                            {% for year in range(2020, 2041) %}
+
+                                <option
+                                    value="{{ year }}"
+                                    {% if student.graduation_year == year %}
+                                        selected
+                                    {% endif %}
+                                >
+                                    {{ year }}
+                                </option>
+
+                            {% endfor %}
+
+                        </select>
+
+                    </div>
+
+                </div>
+
+
+                <!-- ======================================
+                     CAREER INFORMATION
+                ======================================= -->
+
+                <h4 class="section-title">
+                    <i class="bi bi-stars"></i>
+                    Career Information
+                </h4>
+
+                <div class="row g-4">
+
+                    <!-- INTERESTS -->
+
+                    <div class="col-md-6">
+
+                        <label class="form-label">
+                            Interests (Select Multiple) <span class="text-danger">*</span>
+                        </label>
+
+                        <div class="choice-dropdown" data-kind="interest">
+                            <button type="button" class="form-control choice-toggle" aria-expanded="false" aria-controls="interestPanel">
+                                <span class="choice-summary" data-placeholder="Select your interests">Select your interests</span>
+                                <i class="bi bi-chevron-down" aria-hidden="true"></i>
+                            </button>
+                            <div id="interestError" class="text-danger small mt-1" role="alert" hidden></div>
+                            <div class="choice-panel" id="interestPanel" hidden>
+                                <input type="search" id="interestSearch" class="form-control mb-2" placeholder="Search interests..." aria-label="Search interests" oninput="filterItems('interestSearch', 'interestList')">
+                                <div id="interestList" class="filter-list">
+
+                            {% set interest_options = ['Programming', 'Web Development', 'Artificial Intelligence', 'Machine Learning', 'Data Science', 'Cybersecurity', 'Cloud Computing', 'Database Management', 'Mobile App Development', 'UI/UX Design', 'Software Testing', 'Networking', 'Data Analytics', 'DevOps'] %}
+
+                            {% set saved_interests =
+                                (student.interests or '').split(',') %}
+
+                            {% for interest in (interest_options + (saved_interests|map('trim')|reject('equalto', '')|list))|unique %}
+
+                                <div class="form-check filter-item mb-2">
+
+                                    <input
+                                        class="form-check-input"
+                                        type="checkbox"
+                                        name="interests"
+                                        value="{{ interest }}"
+                                        id="interest{{ loop.index }}"
+                                        {% if interest in saved_interests|map('trim')|list %}
+                                            checked
+                                        {% endif %}
+                                    >
+
+                                    <label
+                                        class="form-check-label"
+                                        for="interest{{ loop.index }}"
+                                    >
+                                        {{ interest }}
+                                    </label>
+
+                                </div>
+
+                            {% endfor %}
+
+                        </div>
+                                <button type="button" class="btn btn-primary btn-sm w-100 mt-2 choice-done">Done</button>
+                            </div>
+                        </div>
+
+                    </div>
+
+
+                    <!-- CAREER GOAL -->
+
+                    <div class="col-md-6">
+
+                        <label class="form-label">
+                            Career Goal (Select One) <span class="text-danger">*</span>
+                        </label>
+
+                        <div class="choice-dropdown" data-kind="career">
+                            <button type="button" class="form-control choice-toggle" aria-expanded="false" aria-controls="careerPanel">
+                                <span class="choice-summary" data-placeholder="Select career goal">Select career goal</span>
+                                <i class="bi bi-chevron-down" aria-hidden="true"></i>
+                            </button>
+                            <div id="careerError" class="text-danger small mt-1" role="alert" hidden></div>
+                            <div class="choice-panel" id="careerPanel" hidden>
+                                <input type="search" id="careerSearch" class="form-control mb-2" placeholder="Search career goal..." aria-label="Search career goal" oninput="filterItems('careerSearch', 'careerList')">
+                                <div id="careerList" class="filter-list">
+
+                            {% set career_options = ['Software Developer', 'Java Developer', 'Python Developer', 'Full Stack Developer', 'Frontend Developer', 'Backend Developer', 'Data Analyst', 'Data Scientist', 'Machine Learning Engineer', 'AI Engineer', 'Cybersecurity Analyst', 'Cloud Engineer', 'Database Administrator', 'Mobile App Developer', 'UI/UX Designer', 'Software Tester', 'DevOps Engineer', 'Web Developer', '.NET Developer', 'Data Engineer', 'Ethical Hacker', 'Security Engineer', 'AWS Cloud Engineer', 'Android Developer', 'iOS Developer', 'Flutter Developer', 'Web Designer', 'QA Engineer', 'Automation Test Engineer', 'SQL Developer', 'Network Engineer', 'System Administrator', 'IT Support Engineer', 'Business Analyst', 'Product Manager'] %}
+
+                            {% for career in (career_options + ([student.career_goal] if student.career_goal else []))|unique %}
+
+                                <div class="form-check filter-item mb-2">
+
+                                    <input
+                                        class="form-check-input"
+                                        type="radio"
+                                        name="career_goal"
+                                        value="{{ career }}"
+                                        id="career{{ loop.index }}"
+                                        {% if student.career_goal == career %}
+                                            checked
+                                        {% endif %}
+                                    >
+
+                                    <label
+                                        class="form-check-label"
+                                        for="career{{ loop.index }}"
+                                    >
+                                        {{ career }}
+                                    </label>
+
+                                </div>
+
+                            {% endfor %}
+
+                        </div>
+                            </div>
+                        </div>
+
+                    </div>
+
+                </div>
+
+
+                <!-- ======================================
+                     ACTION BUTTONS
+                ======================================= -->
+
+                <div class="mt-4 d-flex gap-3 flex-wrap">
+
+                    <button
+                        type="submit"
+                        class="btn-save"
+                    >
+                        <i class="bi bi-check-circle"></i>
+                        Save Profile & Continue to Career Guidance
+                    </button>
+
+                    <a
+                        href="{{ url_for('dashboard') }}"
+                        class="btn btn-outline-secondary px-4 py-3"
+                    >
+                        Back to Dashboard
+                    </a>
+
+                </div>
+
+            </form>
+
+        </div>
+
+    </main>
+
+
+    <!-- ======================================
+         JAVASCRIPT - SEARCH FILTER
+    ======================================= -->
+
+    <script>
+        function filterItems(searchId, listId) {
+
+            const searchText = document
+                .getElementById(searchId)
+                .value
+                .toLowerCase()
+                .trim();
+
+            const items = document
+                .getElementById(listId)
+                .querySelectorAll(".filter-item");
+
+            items.forEach(function(item) {
+
+                const text = item.textContent.toLowerCase();
+
+                if (text.includes(searchText)) {
+                    item.style.display = "";
+                } else {
+                    item.style.display = "none";
+                }
+
+            });
+        }
+    
+        const dropdowns = [...document.querySelectorAll('.choice-dropdown')];
+        function closeChoice(box, focus=false) {
+            box.querySelector('.choice-panel').hidden = true;
+            const toggle = box.querySelector('.choice-toggle');
+            toggle.setAttribute('aria-expanded','false');
+            if (focus) toggle.focus();
+        }
+        function updateChoice(box) {
+            const summary = box.querySelector('.choice-summary');
+            const values = [...box.querySelectorAll('input:checked')].map(input => input.value);
+            summary.replaceChildren();
+            if (!values.length) { summary.textContent = summary.dataset.placeholder; return; }
+            values.forEach(value => {
+                const span = document.createElement('span');
+                if (box.dataset.kind === 'interest') span.className = 'choice-chip';
+                span.textContent = value;
+                summary.append(span);
+            });
+        }
+        dropdowns.forEach(box => {
+            const toggle = box.querySelector('.choice-toggle');
+            const panel = box.querySelector('.choice-panel');
+            toggle.addEventListener('click', () => {
+                const wasOpen = !panel.hidden;
+                dropdowns.forEach(other => closeChoice(other));
+                if (!wasOpen) {
+                    panel.hidden = false;
+                    toggle.setAttribute('aria-expanded','true');
+                    const search = panel.querySelector('input[type=search]');
+                    search.value = '';
+                    search.dispatchEvent(new Event('input'));
+                    search.focus();
+                }
+            });
+            box.addEventListener('change', event => {
+                if (!event.target.matches('input[type=checkbox],input[type=radio]')) return;
+                updateChoice(box);
+                if (box.dataset.kind === 'career') closeChoice(box,true);
+            });
+            box.querySelector('.choice-done')?.addEventListener('click', () => closeChoice(box,true));
+            box.addEventListener('keydown', event => {
+                if (event.key === 'Escape') { event.preventDefault(); closeChoice(box,true); }
+                if (event.key === 'Enter' && event.target.type === 'search') event.preventDefault();
+            });
+            updateChoice(box);
+        });
+        document.addEventListener('click', event => dropdowns.forEach(box => {
+            if (!box.contains(event.target)) closeChoice(box);
+        }));
+            const profileForm = document.getElementById('profileForm');
+        function validateChoice(box) {
+            const valid = !!box.querySelector('input:checked');
+            const error = document.getElementById(box.dataset.kind + 'Error');
+            error.textContent = box.dataset.kind === 'interest' ? 'Please select at least one interest.' : 'Please select a career goal.';
+            error.hidden = valid;
+            box.querySelector('.choice-toggle').classList.toggle('is-invalid', !valid);
+            return valid;
+        }
+        dropdowns.forEach(box => box.addEventListener('change', () => validateChoice(box)));
+        profileForm.addEventListener('submit', event => {
+            const invalid = dropdowns.filter(box => !validateChoice(box));
+            if (invalid.length) {
+                event.preventDefault();
+                invalid[0].querySelector('.choice-toggle').focus();
+            }
+        });
+        document.getElementById('college').addEventListener('input', function() {
+            this.setCustomValidity(this.value.trim() ? '' : 'Please enter your college name.');
+        });
+    </script>
+
+</body>
+
+</html>

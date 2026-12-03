@@ -1,0 +1,796 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+
+    <title>Student Dashboard | CareerAI</title>
+
+    <!-- Bootstrap CSS -->
+    <link
+        href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
+        rel="stylesheet"
+    >
+
+    <!-- Bootstrap Icons -->
+    <link
+        href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css"
+        rel="stylesheet"
+    >
+
+    <style>
+
+        /* =====================================
+           GLOBAL DESIGN
+        ===================================== */
+
+        body {
+            margin: 0;
+            background: #f3f6fc;
+            font-family: 'Segoe UI', sans-serif;
+            color: #202638;
+        }
+
+        /* =====================================
+           SIDEBAR
+        ===================================== */
+
+        .sidebar {
+            width: 255px;
+            height: 100vh;
+            position: fixed;
+            top: 0;
+            left: 0;
+            z-index: 1000;
+            background: linear-gradient(
+                180deg,
+                #111e42,
+                #283b83
+            );
+            padding: 25px 15px;
+            color: white;
+            overflow-y: auto;
+        }
+
+        .brand {
+            font-size: 25px;
+            font-weight: 800;
+            padding: 10px 15px 35px;
+            white-space: nowrap;
+        }
+
+        .brand span {
+            color: #70d8ff;
+        }
+
+        .sidebar a {
+            display: block;
+            color: #d5def6;
+            text-decoration: none;
+            padding: 14px 17px;
+            margin-bottom: 8px;
+            border-radius: 12px;
+            transition: 0.2s;
+        }
+
+        .sidebar a:hover,
+        .sidebar a.active {
+            background: rgba(255, 255, 255, 0.15);
+            color: white;
+        }
+
+        .sidebar i {
+            margin-right: 12px;
+        }
+
+        .sidebar .logout-btn {
+            border-radius: 12px;
+            padding: 11px;
+        }
+
+        /* =====================================
+           MAIN CONTENT
+        ===================================== */
+
+        .main {
+            margin-left: 255px;
+            padding: 35px;
+            min-height: 100vh;
+        }
+
+        .page-heading {
+            font-weight: 750;
+            margin-bottom: 5px;
+        }
+
+        .page-subtitle {
+            color: #728096;
+        }
+
+        .student-badge {
+            border-radius: 10px;
+            font-size: 13px;
+            padding: 12px 18px;
+        }
+
+        /* =====================================
+           WELCOME BANNER
+        ===================================== */
+
+        .welcome {
+            background: linear-gradient(
+                110deg,
+                #5545d5,
+                #3184e9
+            );
+            color: white;
+            padding: 35px;
+            border-radius: 20px;
+            margin-bottom: 28px;
+            box-shadow: 0 8px 25px rgba(72, 87, 205, 0.12);
+        }
+
+        .welcome h2 {
+            font-weight: 750;
+            margin-bottom: 12px;
+        }
+
+        .welcome p {
+            opacity: 0.95;
+        }
+
+        .welcome small {
+            opacity: 0.85;
+        }
+
+        /* =====================================
+           STATISTICS CARDS
+        ===================================== */
+
+        .stat-card {
+            background: white;
+            border: none;
+            border-radius: 18px;
+            padding: 25px;
+            box-shadow: 0 5px 22px rgba(30, 50, 90, 0.06);
+            height: 100%;
+            transition: 0.25s;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 10px 28px rgba(30, 50, 90, 0.10);
+        }
+
+        .stat-card h5 {
+            font-weight: 650;
+            margin-bottom: 12px;
+        }
+
+        .stat-card p {
+            color: #728096;
+            font-size: 14px;
+        }
+
+        .stat-icon {
+            font-size: 27px;
+            color: #5545d5;
+            background: #eeebff;
+            padding: 13px;
+            border-radius: 13px;
+            display: inline-block;
+            margin-bottom: 15px;
+        }
+
+        /* =====================================
+           FEATURE CARDS
+        ===================================== */
+
+        .feature-card {
+            background: white;
+            border: none;
+            border-radius: 18px;
+            padding: 25px;
+            box-shadow: 0 5px 22px rgba(30, 50, 90, 0.06);
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            align-items: flex-start;
+            transition: 0.25s;
+        }
+
+        .feature-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 12px 30px rgba(30, 50, 90, 0.10);
+        }
+
+        .feature-card h5 {
+            font-weight: 700;
+            margin-top: 15px;
+            margin-bottom: 12px;
+        }
+
+        .feature-card p {
+            color: #728096;
+            font-size: 14px;
+            line-height: 1.7;
+            margin-bottom: 20px;
+        }
+
+        .feature-card .btn {
+            margin-top: auto;
+        }
+
+        /* =====================================
+           BUTTONS
+        ===================================== */
+
+        .btn-primary {
+            background: #2878f0;
+            border-color: #2878f0;
+        }
+
+        .btn-primary:hover {
+            background: #185fd0;
+            border-color: #185fd0;
+        }
+
+        .feature-card .btn,
+        .stat-card .btn {
+            border-radius: 10px;
+            padding: 10px 16px;
+            font-size: 14px;
+            font-weight: 500;
+        }
+
+        .btn:disabled {
+            opacity: 0.65;
+        }
+
+        /* =====================================
+           SECTION HEADINGS
+        ===================================== */
+
+        .section-title {
+            font-weight: 750;
+            margin: 30px 0 20px;
+        }
+
+        /* =====================================
+           FOOTER
+        ===================================== */
+
+        .dashboard-footer {
+            text-align: center;
+            color: #8995a9;
+            font-size: 13px;
+            padding: 30px 0 5px;
+        }
+
+        /* =====================================
+           RESPONSIVE DESIGN
+        ===================================== */
+
+        @media (max-width: 992px) {
+
+            .sidebar {
+                width: 220px;
+            }
+
+            .main {
+                margin-left: 220px;
+                padding: 25px;
+            }
+
+        }
+
+        @media (max-width: 768px) {
+
+            .sidebar {
+                position: static;
+                width: 100%;
+                height: auto;
+                padding: 18px;
+            }
+
+            .brand {
+                padding-bottom: 20px;
+            }
+
+            .main {
+                margin-left: 0;
+                padding: 20px;
+            }
+
+            .welcome {
+                padding: 25px;
+            }
+
+            .welcome h2 {
+                font-size: 24px;
+            }
+
+        }
+
+        @media (max-width: 480px) {
+
+            .main {
+                padding: 15px;
+            }
+
+            .stat-card,
+            .feature-card {
+                padding: 20px;
+            }
+
+            .page-heading {
+                font-size: 23px;
+            }
+
+        }
+
+    </style>
+
+</head>
+
+<body>
+
+<!-- ==========================================
+     SIDEBAR NAVIGATION
+========================================== -->
+
+<aside class="sidebar">
+
+    <!-- BRAND -->
+    <div class="brand">
+        <i class="bi bi-mortarboard-fill"></i>
+        Career<span>AI</span>
+    </div>
+
+    <!-- DASHBOARD -->
+    <a href="{{ url_for('dashboard') }}" class="active">
+        <i class="bi bi-grid"></i>
+        Dashboard
+    </a>
+
+    <!-- STUDENT PROFILE -->
+    <a href="{{ url_for('profile') }}">
+        <i class="bi bi-person"></i>
+        My Profile
+    </a>
+
+    <!-- CAREER GUIDANCE -->
+    <a href="{{ url_for('career_guidance') }}">
+        <i class="bi bi-lightbulb"></i>
+        Career Guidance
+    </a>
+
+    <!-- RESUME ANALYZER - ACTIVE -->
+    <a href="{{ url_for('resume_analyzer') }}">
+        <i class="bi bi-file-earmark-person"></i>
+        Resume Analyzer
+    </a>
+
+    <!-- JOB OPPORTUNITIES -->
+    <a href="#job-opportunities">
+        <i class="bi bi-briefcase"></i>
+        Job Opportunities
+    </a>
+
+    <!-- SETTINGS -->
+    <a href="#features">
+        <i class="bi bi-gear"></i>
+        Settings
+    </a>
+
+    <!-- LOGOUT -->
+    <form
+        method="POST"
+        action="{{ url_for('logout') }}"
+        class="mt-4"
+    >
+<input type="hidden" name="form_csrf" value="{{ form_token() }}">
+
+        <button
+            type="submit"
+            class="btn btn-outline-light w-100 logout-btn"
+        >
+
+            <i class="bi bi-box-arrow-right"></i>
+            Logout
+
+        </button>
+
+    </form>
+
+</aside>
+
+
+<!-- ==========================================
+     MAIN DASHBOARD
+========================================== -->
+
+<main class="main">
+
+    <!-- ======================================
+         DASHBOARD HEADER
+    ====================================== -->
+
+    <div class="d-flex justify-content-between align-items-center mb-4">
+
+        <div>
+
+            <h3 class="page-heading">
+                Student Dashboard
+            </h3>
+
+            <p class="page-subtitle mb-0">
+                AI-Based Placement & Career Guidance System
+            </p>
+
+        </div>
+
+        <span class="badge bg-primary student-badge">
+            <i class="bi bi-person-fill me-1"></i>
+            Student
+        </span>
+
+    </div>
+
+
+    <!-- ======================================
+         WELCOME BANNER
+    ====================================== -->
+
+    <section class="welcome">
+
+        <h2>
+            Welcome, {{ student_name }}! 👋
+        </h2>
+
+        <p class="mb-1">
+            Discover your career path and prepare
+            for your future.
+        </p>
+
+        <small>
+            <i class="bi bi-envelope me-1"></i>
+            {{ student_email }}
+        </small>
+
+    </section>
+
+
+    <!-- ======================================
+         STATISTICS SECTION
+    ====================================== -->
+
+    <div class="row g-4">
+
+        <!-- STUDENT ACCOUNT -->
+        <div class="col-md-4">
+
+            <div class="stat-card">
+
+                <i class="bi bi-person-check stat-icon"></i>
+
+                <h5>
+                    Student Account
+                </h5>
+
+                <h3 class="fw-bold text-success">
+                    Active
+                </h3>
+
+                <p class="mb-0">
+                    Successfully logged in
+                </p>
+
+            </div>
+
+        </div>
+
+
+        <!-- CAREER RECOMMENDATIONS -->
+        <div class="col-md-4">
+
+            <div class="stat-card">
+
+                <i class="bi bi-stars stat-icon"></i>
+
+                <h5>
+                    Career Recommendations
+                </h5>
+
+                <h3 class="fw-bold text-success">
+                    Available
+                </h3>
+
+                <p class="mb-3">
+                    Personalized career suggestions
+                    based on your skills, interests
+                    and career goals.
+                </p>
+
+                <a
+                    href="{{ url_for('career_guidance') }}"
+                    class="btn btn-primary"
+                >
+
+                    <i class="bi bi-arrow-right-circle me-1"></i>
+                    View Recommendations
+
+                </a>
+
+            </div>
+
+        </div>
+
+
+        <!-- JOB OPPORTUNITIES -->
+        <div class="col-md-4" id="job-opportunities">
+
+            <div class="stat-card">
+
+                <i class="bi bi-briefcase stat-icon"></i>
+
+                <h5>
+                    Job Opportunities
+                </h5>
+
+                <h3 class="fw-bold">
+                    Coming Soon
+                </h3>
+
+                <p class="mb-0">
+                    Job matching and internship
+                    opportunities module.
+                </p>
+
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <!-- ======================================
+         EXPLORE CAREER TOOLS
+    ====================================== -->
+
+    <h4 class="section-title" id="features">
+        Explore Your Career Tools
+    </h4>
+
+
+    <div class="row g-4">
+
+        <!-- ==================================
+             1. STUDENT PROFILE
+        ================================== -->
+
+        <div class="col-md-4">
+
+            <div class="feature-card">
+
+                <i class="bi bi-person-circle stat-icon"></i>
+
+                <h5>
+                    Student Profile
+                </h5>
+
+                <p>
+                    Manage your personal details,
+                    education, skills and interests.
+                </p>
+
+                <a
+                    href="{{ url_for('profile') }}"
+                    class="btn btn-primary"
+                >
+
+                    <i class="bi bi-person me-1"></i>
+                    Open My Profile
+
+                </a>
+
+            </div>
+
+        </div>
+
+
+        <!-- ==================================
+             2. AI CAREER GUIDANCE
+        ================================== -->
+
+        <div class="col-md-4">
+
+            <div class="feature-card">
+
+                <i class="bi bi-robot stat-icon"></i>
+
+                <h5>
+                    AI Career Guidance
+                </h5>
+
+                <p>
+                    Discover personalized career
+                    recommendations, match scores,
+                    skill gaps and learning roadmaps.
+                </p>
+
+                <a
+                    href="{{ url_for('career_guidance') }}"
+                    class="btn btn-primary"
+                >
+
+                    <i class="bi bi-stars me-1"></i>
+                    Explore Career Guidance
+
+                </a>
+
+            </div>
+
+        </div>
+
+
+        <!-- ==================================
+             3. RESUME ANALYZER - ACTIVE
+        ================================== -->
+
+        <div class="col-md-4">
+
+            <div class="feature-card">
+
+                <i class="bi bi-file-earmark-text stat-icon"></i>
+
+                <h5>
+                    Resume Analyzer
+                </h5>
+
+                <p>
+                    Upload your PDF or DOCX resume,
+                    analyze skills, identify missing
+                    keywords and get improvement
+                    suggestions for your target career.
+                </p>
+
+                <a
+                    href="{{ url_for('resume_analyzer') }}"
+                    class="btn btn-primary"
+                >
+
+                    <i class="bi bi-file-earmark-arrow-up me-1"></i>
+                    Analyze My Resume
+
+                </a>
+
+            </div>
+
+        </div>
+
+
+        <!-- ==================================
+             4. JOB OPPORTUNITIES
+        ================================== -->
+
+        <div class="col-md-4">
+
+            <div class="feature-card">
+
+                <i class="bi bi-briefcase-fill stat-icon"></i>
+
+                <h5>
+                    Job Opportunities
+                </h5>
+
+                <p>
+                    Explore suitable jobs and
+                    internships based on your
+                    student profile and career goals.
+                </p>
+
+                <button
+                    type="button"
+                    class="btn btn-primary"
+                    disabled
+                >
+
+                    Coming Soon
+
+                </button>
+
+            </div>
+
+        </div>
+
+
+        <!-- ==================================
+             5. SKILL ANALYSIS
+        ================================== -->
+
+        <div class="col-md-4">
+
+            <div class="feature-card">
+
+                <i class="bi bi-bar-chart-line stat-icon"></i>
+
+                <h5>
+                    Skill Analysis
+                </h5>
+
+                <p>
+                    Identify your strengths,
+                    compare required skills and
+                    discover areas for improvement.
+                </p>
+
+                <a
+                    href="{{ url_for('career_guidance') }}"
+                    class="btn btn-primary"
+                >
+
+                    <i class="bi bi-bar-chart me-1"></i>
+                    View Skill Analysis
+
+                </a>
+
+            </div>
+
+        </div>
+
+
+        <!-- ==================================
+             6. INTERVIEW PREPARATION
+        ================================== -->
+
+        <div class="col-md-4">
+
+            <div class="feature-card">
+
+                <i class="bi bi-journal-check stat-icon"></i>
+
+                <h5>
+                    Interview Preparation
+                </h5>
+
+                <p>
+                    Prepare for technical and HR
+                    interviews with career-specific
+                    practice questions and guidance.
+                </p>
+
+                <button
+                    type="button"
+                    class="btn btn-primary"
+                    disabled
+                >
+
+                    Coming Soon
+
+                </button>
+
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <!-- ======================================
+         FOOTER
+    ====================================== -->
+
+    <footer class="dashboard-footer">
+
+        CareerAI &copy; 2026 |
+        AI-Based Placement & Career Guidance System
+
+    </footer>
+
+</main>
+
+</body>
+</html>

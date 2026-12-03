@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Advanced Resume Analyzer | CareerAI</title>
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+<style>
+:root{--indigo:#5545d5;--blue:#3184e9;--ink:#1c2943;--muted:#68778f}
+body{margin:0;background:#f3f6fc;color:var(--ink);font-family:'Segoe UI',sans-serif}
+.sidebar{position:fixed;inset:0 auto 0 0;width:255px;background:linear-gradient(180deg,#111e42,#283b83);padding:25px 15px;color:white;overflow-y:auto;z-index:5}
+.brand{font-size:25px;font-weight:800;padding:10px 15px 35px}.brand span{color:#70d8ff}
+.sidebar a{display:block;color:#d5def6;text-decoration:none;padding:14px 17px;margin-bottom:8px;border-radius:12px}.sidebar a:hover,.sidebar a.active{background:rgba(255,255,255,.15);color:white}.sidebar i{margin-right:10px}
+.main{margin-left:255px;padding:35px;max-width:1650px}.hero{background:linear-gradient(110deg,var(--indigo),var(--blue));color:white;border-radius:22px;padding:34px;margin-bottom:24px;box-shadow:0 8px 25px rgba(72,87,205,.12)}
+.panel{background:white;border:1px solid #e8edf5;border-radius:18px;padding:25px;box-shadow:0 8px 25px rgba(30,50,90,.04)}.section-title{font-weight:750;font-size:21px;margin:0 0 18px}.muted-note{font-size:13px;color:var(--muted)}
+.score{font-size:48px;font-weight:800;color:var(--indigo)}.metric{border:1px solid #edf0f6;border-radius:15px;padding:17px;height:100%;background:#fcfdff}.metric-score{font-size:27px;font-weight:750}.metric-label{font-size:14px;color:var(--muted)}
+.tag{display:inline-block;background:#edf0ff;color:#4c43a8;padding:6px 11px;border-radius:100px;font-size:13px;margin:3px}.tag.missing{background:#fff0ee;color:#a84038}
+.progress{height:9px;background:#e9edf8}.progress-bar{background:linear-gradient(90deg,#6550df,#3184e9)}
+.btn-primary{background:var(--indigo);border-color:var(--indigo)}.btn-primary:hover{background:#4436b9;border-color:#4436b9}.btn-primary:focus{box-shadow:0 0 0 .2rem #5545d533}
+.tip{border-left:3px solid var(--indigo);background:#f7f8ff;border-radius:0 10px 10px 0;padding:12px 15px;margin-bottom:10px}.example{background:#f8faff;border-radius:12px;padding:15px}
+@media(max-width:850px){.sidebar{position:static;width:100%;height:auto}.main{margin-left:0;padding:18px}.hero{padding:24px}}
+</style>
+</head>
+<body>
+<aside class="sidebar">
+<div class="brand"><i class="bi bi-mortarboard-fill"></i> Career<span>AI</span></div>
+<a href="{{ url_for('dashboard') }}"><i class="bi bi-grid"></i>Dashboard</a>
+<a href="{{ url_for('profile') }}"><i class="bi bi-person"></i>My Profile</a>
+<a href="{{ url_for('career_guidance') }}"><i class="bi bi-lightbulb"></i>Career Guidance</a>
+<a class="active" href="{{ url_for('resume_analyzer') }}"><i class="bi bi-file-earmark-person"></i>Resume Analyzer</a>
+<a href="{{ url_for('dashboard') }}#job-opportunities"><i class="bi bi-briefcase"></i>Job Opportunities</a>
+<form action="{{ url_for('logout') }}" method="POST" class="mt-4">
+<input type="hidden" name="form_csrf" value="{{ form_token() }}"><button class="btn btn-outline-light w-100" type="submit"><i class="bi bi-box-arrow-right"></i> Logout</button></form>
+</aside>
+<main class="main">
+{% with messages=get_flashed_messages(with_categories=true) %}{% for category,message in messages %}<div class="alert alert-{{ category }}">{{ message }}</div>{% endfor %}{% endwith %}
+<header class="hero"><div class="small opacity-75 mb-2">CAREERAI · RESUME INTELLIGENCE</div><h1 class="h2 fw-bold">Advanced Resume Analyzer</h1><p class="mb-0">Detailed scores, job description matching, and practical resume improvement suggestions.</p></header>
+<section class="panel mb-4">
+<h2 class="section-title"><i class="bi bi-cloud-arrow-up me-2"></i>1. Upload & Compare</h2>
+<form action="{{ url_for('resume_analyzer') }}" method="POST" enctype="multipart/form-data" class="row g-3">
+<input type="hidden" name="form_csrf" value="{{ form_token() }}">
+<input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+<div class="col-lg-6"><label for="resume" class="form-label fw-semibold">Resume (PDF or DOCX)</label><input id="resume" class="form-control" type="file" name="resume" accept=".pdf,.docx" required><div class="muted-note mt-2">Maximum 5 MB. Scanned/image-only PDFs are not supported.</div></div>
+<div class="col-lg-6"><label for="career_title" class="form-label fw-semibold">Target career</label><select id="career_title" class="form-select" name="career_title" required><option value="">Select a career</option>{% for group in careers|groupby("category") %}<optgroup label="{{ group.grouper }}">{% for career in group.list|sort(attribute="title") %}<option value="{{ career.title }}" {% if selected_title==career.title %}selected{% endif %}>{{ career.title }}</option>{% endfor %}</optgroup>{% endfor %}</select></div>
+<div class="col-12"><label for="job_description" class="form-label fw-semibold">Job Description <span class="text-secondary fw-normal">(optional)</span></label><textarea id="job_description" name="job_description" rows="5" maxlength="12000" class="form-control" placeholder="Paste the actual job description here, including required skills and responsibilities..."></textarea><div class="muted-note mt-2">We compare recognized technical requirements. We do not save your full JD or resume text in analysis history.</div></div>
+<div class="col-12"><button class="btn btn-primary px-4 py-2" type="submit"><i class="bi bi-search me-2"></i>Analyze My Resume</button></div>
+</form><p class="muted-note mt-3 mb-0">Uploaded documents are processed in memory. Analysis scores, feedback, filename and selected career are saved to MySQL. No external AI service is used.</p>
+</section>
+{% if result %}
+<section class="panel mb-4" aria-live="polite">
+<h2 class="section-title"><i class="bi bi-speedometer2 me-2"></i>2. Detailed Resume Score</h2>
+<div class="row g-4 align-items-center mb-4"><div class="col-md-4"><div class="score">{{ result.score }}%</div><div class="fw-semibold">Resume relevance score</div><div class="muted-note">Rule-based score, not official ATS or hiring probability.</div><div class="progress mt-3"><div class="progress-bar" role="progressbar" aria-label="Resume relevance" aria-valuenow="{{ result.score }}" aria-valuemin="0" aria-valuemax="100" style="width:{{ result.score }}%"></div></div></div><div class="col-md-4"><div class="h3 fw-bold">{{ result.skill_coverage }}%</div><div>Career skills mentioned</div><div class="muted-note">Mentions do not verify proficiency.</div></div><div class="col-md-4"><div class="h3 fw-bold">{{ result.word_count }}</div><div>Extracted words</div><div class="muted-note">Complex layouts may extract imperfectly.</div></div></div>
+<div class="row g-3">
+{% for category, value in result.category_scores.items() %}<div class="col-sm-6 col-lg"><div class="metric"><div class="metric-score">{{ value }}%</div><div class="metric-label">{{ category }} <span class="small">({{ result.category_weights[category] }}% weight)</span></div><div class="progress mt-2"><div class="progress-bar" style="width:{{ value }}%"></div></div></div></div>{% endfor %}
+</div><p class="muted-note mt-3 mb-0">Overall score = Skills × 40% + Projects × 20% + Experience × 15% + Education × 15% + Structure × 10%. Section scoring uses simple keyword and content-length heuristics.</p>
+</section>
+<section class="panel mb-4"><h2 class="section-title"><i class="bi bi-patch-check me-2"></i>3. Career Skill Gap</h2><div class="row g-4"><div class="col-md-6"><h3 class="h6 fw-bold text-success">Skills found in resume</h3>{% for skill in result.matched_skills %}<span class="tag">{{ skill }}</span>{% else %}<p class="muted-note">No required skills detected.</p>{% endfor %}</div><div class="col-md-6"><h3 class="h6 fw-bold text-danger">Skills not found in resume</h3>{% for skill in result.missing_skills %}<span class="tag missing">{{ skill }}</span>{% else %}<p class="muted-note">All required skills were mentioned.</p>{% endfor %}</div></div><hr><div class="row g-3"><div class="col-md-6"><h3 class="h6 fw-bold">Sections found</h3><p>{{ result.present_sections|join(', ') or 'None detected' }}</p></div><div class="col-md-6"><h3 class="h6 fw-bold">Sections not found</h3><p>{{ result.missing_sections|join(', ') or 'All basic sections detected' }}</p></div></div></section>
+<section class="panel mb-4"><h2 class="section-title"><i class="bi bi-briefcase me-2"></i>4. Job Description Matching</h2>
+{% if result.jd_match %}{% if result.jd_match.score is not none %}<div class="row align-items-center g-3 mb-3"><div class="col-sm-3"><div class="score">{{ result.jd_match.score }}%</div><div class="muted-note">Detected technical skill match</div></div><div class="col-sm-9"><div class="progress"><div class="progress-bar" style="width:{{ result.jd_match.score }}%"></div></div><p class="muted-note mt-2 mb-0">{{ result.jd_match.note }}</p></div></div>{% else %}<div class="alert alert-warning">{{ result.jd_match.note }}</div>{% endif %}
+<div class="row g-4"><div class="col-md-6"><h3 class="h6 fw-bold text-success">Matching JD skills</h3>{% for skill in result.jd_match.matched_requirements %}<span class="tag">{{ skill }}</span>{% else %}<p class="muted-note">No matching technical keywords found.</p>{% endfor %}</div><div class="col-md-6"><h3 class="h6 fw-bold text-danger">JD skills not found in resume</h3>{% for skill in result.jd_match.missing_requirements %}<span class="tag missing">{{ skill }}</span>{% else %}<p class="muted-note">No missing detected technical keywords.</p>{% endfor %}</div></div>
+{% else %}<p class="muted-note mb-0">No JD provided. Paste a job description when uploading your next resume to see matching requirements.</p>{% endif %}
+</section>
+<section class="panel mb-4"><h2 class="section-title"><i class="bi bi-lightbulb me-2"></i>5. Resume Improvement Assistant</h2>
+{% for suggestion in result.suggestions %}<div class="tip"><i class="bi bi-check2-circle me-2"></i>{{ suggestion }}</div>{% endfor %}
+<h3 class="h6 fw-bold mt-4">Better bullet-point examples</h3><p class="muted-note">These are writing templates, not facts about your experience. Replace bracketed text with verified details.</p>
+<div class="row g-3">{% for example in result.bullet_examples %}<div class="col-md-6"><div class="example h-100"><div class="small text-secondary mb-1">Instead of</div><p>{{ example.weak }}</p><div class="small text-primary fw-bold mb-1">Try</div><p class="mb-0">{{ example.strong }}</p></div></div>{% endfor %}</div>
+</section>
+{% endif %}
+<section class="panel mb-4"><h2 class="section-title"><i class="bi bi-clock-history me-2"></i>6. Recent Analysis History</h2>
+{% if history %}<div class="table-responsive"><table class="table table-hover align-middle"><thead><tr><th>Analyzed</th><th>Filename</th><th>Career</th><th>Relevance</th><th>Skills</th></tr></thead><tbody>{% for item in history %}<tr><td>{{ item.created_at.strftime('%d %b %Y %H:%M') if item.created_at else '-' }}</td><td>{{ item.original_filename }}</td><td>{{ item.career_title }}</td><td><strong>{{ item.match_score }}%</strong></td><td>{{ item.skill_coverage }}%</td></tr>{% endfor %}</tbody></table></div>{% else %}<p class="muted-note mb-0">No analyses yet. Upload a resume to get started.</p>{% endif %}
+<p class="muted-note mb-0">Latest 10 analyses shown. Old records remain in the database. Files are not retained by this module.</p>
+</section>
+</main>
+</body></html>
